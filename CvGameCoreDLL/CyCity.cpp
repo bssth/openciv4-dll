@@ -2110,7 +2110,9 @@ int CyCity::getOrderQueueLength()
 
 OrderData* CyCity::getOrderFromQueue(int iIndex)
 {
-	return m_pCity ? m_pCity->getOrderFromQueue(iIndex) : NULL;
+	// A copy: Python owns and frees what it gets (manage_new_object), and the queue keeps its own.
+	const OrderData* pOrder = m_pCity ? m_pCity->getOrderFromQueue(iIndex) : NULL;
+	return pOrder ? new OrderData(*pOrder) : NULL;
 }
 
 void CyCity::setWallOverridePoints(const python::tuple& kPoints)

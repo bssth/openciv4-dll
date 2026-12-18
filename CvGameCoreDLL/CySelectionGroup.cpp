@@ -285,7 +285,9 @@ int CySelectionGroup::getLengthMissionQueue()
 
 MissionData* CySelectionGroup::getMissionFromQueue(int iIndex)
 {
-	return m_pSelectionGroup ? m_pSelectionGroup->getMissionFromQueue(iIndex) : NULL;
+	// A copy: Python owns and frees what it gets (manage_new_object), and the queue keeps its own.
+	const MissionData* pMission = m_pSelectionGroup ? m_pSelectionGroup->getMissionFromQueue(iIndex) : NULL;
+	return pMission ? new MissionData(*pMission) : NULL;
 }
 
 CyUnit* CySelectionGroup::getHeadUnit()
