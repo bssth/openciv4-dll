@@ -1206,7 +1206,7 @@ const CvWString & CvInitCore::getLeaderName(PlayerTypes eID, uint uiForm) const
 	FASSERT_BOUNDS(0, MAX_PLAYERS, eID, "CvInitCore::getLeaderName");
 	if ( checkBounds(eID, 0, MAX_PLAYERS) )
 	{
-		m_szTemp = gDLL->getObjectText(CvString(m_aszLeaderName[eID]).GetCString(), uiForm, true);
+		m_szTemp = gDLL->getObjectText(m_aszLeaderName[eID], uiForm, true);
 	}
 	else
 	{
@@ -1248,7 +1248,7 @@ const CvWString & CvInitCore::getCivDescription(PlayerTypes eID, uint uiForm) co
 
 	if ( checkBounds(eID, 0, MAX_PLAYERS) )
 	{
-		m_szTemp = gDLL->getObjectText(CvString(m_aszCivDescription[eID]).GetCString(), uiForm, true);
+		m_szTemp = gDLL->getObjectText(m_aszCivDescription[eID], uiForm, true);
 	}
 	else
 	{
@@ -1290,7 +1290,7 @@ const CvWString & CvInitCore::getCivShortDesc(PlayerTypes eID, uint uiForm) cons
 	if ( checkBounds(eID, 0, MAX_PLAYERS) )
 	{
 		// Assume we have stored the key
-		m_szTemp = gDLL->getObjectText(CvString(m_aszCivShortDesc[eID]).GetCString(), uiForm, true);
+		m_szTemp = gDLL->getObjectText(m_aszCivShortDesc[eID], uiForm, true);
 	}
 	else
 	{
@@ -1332,7 +1332,7 @@ const CvWString & CvInitCore::getCivAdjective(PlayerTypes eID, uint uiForm) cons
 	if ( checkBounds(eID, 0, MAX_PLAYERS) )
 	{
 		// Assume we have stored the key
-		m_szTemp = gDLL->getObjectText(CvString(m_aszCivAdjective[eID]).GetCString(), uiForm, true);
+		m_szTemp = gDLL->getObjectText(m_aszCivAdjective[eID], uiForm, true);
 	}
 	else
 	{
