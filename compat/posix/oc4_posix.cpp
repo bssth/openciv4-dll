@@ -191,6 +191,12 @@ int oc4_vswprintf(wchar_t* out, size_t count, const wchar_t* format, va_list arg
 	// A locale of our own, so that the process's stays as it is.
 	static const locale_t kWide = newlocale(LC_CTYPE_MASK, "en_US.UTF-8", nullptr);
 	const int result = vswprintf_l(out, count, kWide, posix.c_str(), copy);
+#elif defined(__EMSCRIPTEN__)
+	// (its C library refuses them in the C locale as well, and has no vswprintf_l)
+	static const locale_t kWide = newlocale(LC_CTYPE_MASK, "C.UTF-8", nullptr);
+	const locale_t before = uselocale(kWide);
+	const int result = vswprintf(out, count, posix.c_str(), copy);
+	uselocale(before);
 #else
 	const int result = vswprintf(out, count, posix.c_str(), copy);
 #endif
