@@ -416,7 +416,7 @@ public:
 	DllExport CvDeal* firstDeal(int *pIterIdx, bool bRev=false);													// Exposed to Python									
 	DllExport CvDeal* nextDeal(int *pIterIdx, bool bRev=false);														// Exposed to Python									
 
-	VoteSelectionData* getVoteSelection(int iID) const;
+	DllExport VoteSelectionData* getVoteSelection(int iID) const;	// openciv4: exported for the engine (which checks an election's choice)
 	VoteSelectionData* addVoteSelection(VoteSourceTypes eVoteSource);
 	void deleteVoteSelection(int iID);
 
