@@ -11266,9 +11266,11 @@ void CvUnit::read(FDataStreamBase* pStream)
 	pStream->Read(&m_iHotKeyNumber);
 	pStream->Read(&m_iX);
 	pStream->Read(&m_iY);
+	loadCheckPlot(m_iX, m_iY, "the place of a unit"); // openciv4 (CvLoadCheck.h)
 	pStream->Read(&m_iLastMoveTurn);
 	pStream->Read(&m_iReconX);
 	pStream->Read(&m_iReconY);
+	loadCheckPlot(m_iReconX, m_iReconY, "a place a unit names");
 	pStream->Read(&m_iGameTurnCreated);
 	pStream->Read(&m_iDamage);
 	pStream->Read(&m_iMoves);
@@ -11278,6 +11280,7 @@ void CvUnit::read(FDataStreamBase* pStream)
 	pStream->Read(&m_iCargoCapacity);
 	pStream->Read(&m_iAttackPlotX);
 	pStream->Read(&m_iAttackPlotY);
+	loadCheckPlot(m_iAttackPlotX, m_iAttackPlotY, "a place a unit names");
 	pStream->Read(&m_iCombatTimer);
 	pStream->Read(&m_iCombatFirstStrikes);
 	if (uiFlag < 2)
@@ -11322,6 +11325,7 @@ void CvUnit::read(FDataStreamBase* pStream)
 	pStream->Read(&m_iKamikazePercent);
 	pStream->Read(&m_iBaseCombat);
 	pStream->Read((int*)&m_eFacingDirection);
+	loadCheckType(m_eFacingDirection, NUM_DIRECTION_TYPES, "the facing of a unit");
 	pStream->Read(&m_iImmobileTimer);
 
 	pStream->Read(&m_bMadeAttack);
@@ -11339,9 +11343,14 @@ void CvUnit::read(FDataStreamBase* pStream)
 	pStream->Read((int*)&m_eOwner);
 	pStream->Read((int*)&m_eCapturingPlayer);
 	pStream->Read((int*)&m_eUnitType);
+	// openciv4 (CvLoadCheck.h)
+	loadCheckIndex(m_eOwner, MAX_PLAYERS, "the owner of a unit");
+	loadCheckType(m_eCapturingPlayer, MAX_PLAYERS, "the capturer of a unit");
+	loadCheckIndex(m_eUnitType, GC.getNumUnitInfos(), "the type of a unit");
 	FAssert(NO_UNIT != m_eUnitType);
 	m_pUnitInfo = (NO_UNIT != m_eUnitType) ? &GC.getUnitInfo(m_eUnitType) : NULL;
 	pStream->Read((int*)&m_eLeaderUnitType);
+	loadCheckType(m_eLeaderUnitType, GC.getNumUnitInfos(), "the leader of a unit");
 
 	pStream->Read((int*)&m_combatUnit.eOwner);
 	pStream->Read(&m_combatUnit.iID);

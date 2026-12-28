@@ -4446,6 +4446,10 @@ void CvSelectionGroup::read(FDataStreamBase* pStream)
 	pStream->Read((int*)&m_eOwner);
 	pStream->Read((int*)&m_eActivityType);
 	pStream->Read((int*)&m_eAutomateType);
+	// openciv4 (CvLoadCheck.h)
+	loadCheckIndex(m_eOwner, MAX_PLAYERS, "the owner of a group");
+	loadCheckType(m_eActivityType, NUM_ACTIVITY_TYPES, "the activity of a group");
+	loadCheckType(m_eAutomateType, NUM_AUTOMATE_TYPES, "the automation of a group");
 
 	m_units.Read(pStream);
 	m_missionQueue.Read(pStream);
