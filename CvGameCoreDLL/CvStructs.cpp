@@ -79,6 +79,7 @@ void VoteSelectionData::read(FDataStreamBase* pStream)
 	pStream->Read((int*)&eVoteSource);
 	int iSize;
 	pStream->Read(&iSize);
+	loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 	for (int i = 0; i < iSize; ++i)
 	{
 		VoteSelectionSubData kData;

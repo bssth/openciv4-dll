@@ -17241,6 +17241,7 @@ void CvUnitAI::read(FDataStreamBase* pStream)
 	pStream->Read(&m_iBirthmark);
 
 	pStream->Read((int*)&m_eUnitAIType);
+	loadCheckType(m_eUnitAIType, NUM_UNITAI_TYPES, "the role of a unit"); // openciv4 (CvLoadCheck.h)
 	pStream->Read(&m_iAutomatedAbortTurn);
 }
 

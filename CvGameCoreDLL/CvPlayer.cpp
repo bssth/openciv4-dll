@@ -15582,6 +15582,7 @@ void CvPlayer::read(FDataStreamBase* pStream)
 
 	pStream->Read(&m_iStartingX);
 	pStream->Read(&m_iStartingY);
+	loadCheckPlot(m_iStartingX, m_iStartingY, "the start of a player"); // openciv4 (CvLoadCheck.h)
 	pStream->Read(&m_iTotalPopulation);
 	pStream->Read(&m_iTotalLand);
 	pStream->Read(&m_iTotalLandScored);
@@ -15688,6 +15689,12 @@ void CvPlayer::read(FDataStreamBase* pStream)
 	pStream->Read((int*)&m_eCurrentEra);
 	pStream->Read((int*)&m_eLastStateReligion);
 	pStream->Read((int*)&m_eParent);
+	// openciv4 (CvLoadCheck.h)
+	loadCheck((m_eID >= 0) && (m_eID < MAX_PLAYERS) && (&GET_PLAYER(m_eID) == this), "the number of a player");
+	loadCheckType(m_ePersonalityType, GC.getNumLeaderHeadInfos(), "the leader of a player");
+	loadCheckIndex(m_eCurrentEra, GC.getNumEraInfos(), "the era of a player");
+	loadCheckType(m_eLastStateReligion, GC.getNumReligionInfos(), "the religion of a player");
+	loadCheckType(m_eParent, MAX_PLAYERS, "the parent of a player");
 	updateTeamType(); //m_eTeamType not saved
 	updateHuman();
 
@@ -15741,6 +15748,7 @@ void CvPlayer::read(FDataStreamBase* pStream)
 	for (iI=0;iI<GC.getNumCivicOptionInfos();iI++)
 	{
 		pStream->Read((int*)&m_paeCivics[iI]);
+		loadCheckType(m_paeCivics[iI], GC.getNumCivicInfos(), "a civic of a player"); // openciv4
 	}
 
 	for (iI=0;iI<GC.getNumSpecialistInfos();iI++)
@@ -15755,12 +15763,18 @@ void CvPlayer::read(FDataStreamBase* pStream)
 
 	m_groupCycle.Read(pStream);
 	m_researchQueue.Read(pStream);
+	// openciv4 (CvLoadCheck.h)
+	for (CLLNode<TechTypes>* pResearchNode = m_researchQueue.head(); pResearchNode != NULL; pResearchNode = m_researchQueue.next(pResearchNode))
+	{
+		loadCheckIndex(pResearchNode->m_data, GC.getNumTechInfos(), "the research of a player");
+	}
 
 	{
 		m_cityNames.clear();
 		CvWString szBuffer;
 		uint iSize;
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (uint i = 0; i < iSize; i++)
 		{
 			pStream->ReadString(szBuffer);
@@ -15772,11 +15786,23 @@ void CvPlayer::read(FDataStreamBase* pStream)
 	ReadStreamableFFreeListTrashArray(m_cities, pStream);
 	ReadStreamableFFreeListTrashArray(m_units, pStream);
 	ReadStreamableFFreeListTrashArray(m_selectionGroups, pStream);
+	// openciv4: the units of a group are units of this player (CvLoadCheck.h)
+	{
+		int iLoadedLoop;
+		for (CvSelectionGroup* pLoadedGroup = firstSelectionGroup(&iLoadedLoop); pLoadedGroup != NULL; pLoadedGroup = nextSelectionGroup(&iLoadedLoop))
+		{
+			for (CLLNode<IDInfo>* pLoadedNode = pLoadedGroup->headUnitNode(); pLoadedNode != NULL; pLoadedNode = pLoadedGroup->nextUnitNode(pLoadedNode))
+			{
+				loadCheck((pLoadedNode->m_data.eOwner == getID()) && (getUnit(pLoadedNode->m_data.iID) != NULL), "a unit of a group");
+			}
+		}
+	}
 	ReadStreamableFFreeListTrashArray(m_eventsTriggered, pStream);
 
 	{
 		unsigned int iSize;
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (unsigned int i = 0; i < iSize; i++)
 		{
 			CvTalkingHeadMessage message;
@@ -15789,6 +15815,7 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		clearPopups();
 		unsigned int iSize;
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (unsigned int i = 0; i < iSize; i++)
 		{
 			CvPopupInfo* pInfo = new CvPopupInfo();
@@ -15804,6 +15831,7 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		clearDiplomacy();
 		unsigned int iSize;
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (unsigned int i = 0; i < iSize; i++)
 		{
 			CvDiploParameters* pDiplo = new CvDiploParameters(NO_PLAYER);
@@ -15818,6 +15846,7 @@ void CvPlayer::read(FDataStreamBase* pStream)
 	{
 		uint iSize;
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (uint i = 0; i < iSize; i++)
 		{
 			int iTurn;
@@ -15832,6 +15861,7 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		m_mapEconomyHistory.clear();
 		uint iSize;
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (uint i = 0; i < iSize; i++)
 		{
 			int iTurn;
@@ -15846,6 +15876,7 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		m_mapIndustryHistory.clear();
 		uint iSize;
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (uint i = 0; i < iSize; i++)
 		{
 			int iTurn;
@@ -15860,6 +15891,7 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		m_mapAgricultureHistory.clear();
 		uint iSize;
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (uint i = 0; i < iSize; i++)
 		{
 			int iTurn;
@@ -15874,6 +15906,7 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		m_mapPowerHistory.clear();
 		uint iSize;
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (uint i = 0; i < iSize; i++)
 		{
 			int iTurn;
@@ -15888,6 +15921,7 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		m_mapCultureHistory.clear();
 		uint iSize;
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (uint i = 0; i < iSize; i++)
 		{
 			int iTurn;
@@ -15902,6 +15936,7 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		m_mapEspionageHistory.clear();
 		uint iSize;
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (uint i = 0; i < iSize; i++)
 		{
 			int iTurn;
@@ -15916,6 +15951,7 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		m_mapEventsOccured.clear();
 		uint iSize;
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (uint i = 0; i < iSize; i++)
 		{
 			EventTriggeredData kData;
@@ -15930,6 +15966,7 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		m_mapEventCountdown.clear();
 		uint iSize;
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (uint i = 0; i < iSize; i++)
 		{
 			EventTriggeredData kData;
@@ -15944,6 +15981,7 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		m_aFreeUnitCombatPromotions.clear();
 		uint iSize;
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (uint i = 0; i < iSize; i++)
 		{
 			int iUnitCombat;
@@ -15958,6 +15996,7 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		m_aFreeUnitClassPromotions.clear();
 		uint iSize;
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (uint i = 0; i < iSize; i++)
 		{
 			int iUnitClass;
@@ -15972,6 +16011,7 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		m_aVote.clear();
 		uint iSize;
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (uint i = 0; i < iSize; i++)
 		{
 			int iId;
@@ -15986,6 +16026,7 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		m_aUnitExtraCosts.clear();
 		uint iSize;
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (uint i = 0; i < iSize; i++)
 		{
 			int iCost;
@@ -16001,6 +16042,7 @@ void CvPlayer::read(FDataStreamBase* pStream)
 		m_triggersFired.clear();
 		uint iSize;
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (uint i = 0; i < iSize; i++)
 		{
 			int iTrigger;

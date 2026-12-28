@@ -1261,6 +1261,13 @@ void CvMap::read(FDataStreamBase* pStream)
 
 	pStream->Read(&m_iGridWidth);
 	pStream->Read(&m_iGridHeight);
+	// openciv4: the map's size is the save's (CvLoadCheck.h); a plot takes more than 64 bytes of it
+	if ((m_iGridWidth < 0) || (m_iGridHeight < 0) || ((long long)m_iGridWidth * m_iGridHeight > (long long)(pStream->GetSizeLeft() / 64)))
+	{
+		m_iGridWidth = 0;
+		m_iGridHeight = 0;
+		loadCheck(false, "the size of the map");
+	}
 	pStream->Read(&m_iLandPlots);
 	pStream->Read(&m_iOwnedPlots);
 	pStream->Read(&m_iTopLatitude);
@@ -1281,13 +1288,27 @@ void CvMap::read(FDataStreamBase* pStream)
 		for (iI = 0; iI < numPlotsINLINE(); iI++)
 		{
 			m_pMapPlots[iI].read(pStream);
+			loadCheck((m_pMapPlots[iI].getX_INLINE() == iI % m_iGridWidth) && (m_pMapPlots[iI].getY_INLINE() == iI / m_iGridWidth), "the place of a plot"); // openciv4
 		}
 	}
 
 	// call the read of the free list CvArea class allocations
 	ReadStreamableFFreeListTrashArray(m_areas, pStream);
 
+	// openciv4: every plot's area is one of the map's (CvLoadCheck.h)
+	for (int iPlot = 0; iPlot < numPlotsINLINE(); iPlot++)
+	{
+		loadCheck(getArea(m_pMapPlots[iPlot].getArea()) != NULL, "the area of a plot");
+	}
+
 	setup();
+}
+
+// openciv4: a place a save names is a plot of the map, or none (CvLoadCheck.h)
+void loadCheckPlot(int iX, int iY, const char* szWhat)
+{
+	const CvMap& kMap = GC.getMapINLINE();
+	loadCheck(((iX == INVALID_PLOT_COORD) || ((iX >= 0) && (iX < kMap.getGridWidthINLINE()))) && ((iY == INVALID_PLOT_COORD) || ((iY >= 0) && (iY < kMap.getGridHeightINLINE()))), szWhat);
 }
 
 // save object to a stream

@@ -11698,6 +11698,9 @@ void CvCity::read(FDataStreamBase* pStream)
 	pStream->Read(&m_iY);
 	pStream->Read(&m_iRallyX);
 	pStream->Read(&m_iRallyY);
+	// openciv4 (CvLoadCheck.h)
+	loadCheckPlot(m_iX, m_iY, "the place of a city");
+	loadCheckPlot(m_iRallyX, m_iRallyY, "a place a city names");
 	pStream->Read(&m_iGameTurnFounded);
 	pStream->Read(&m_iGameTurnAcquired);
 	pStream->Read(&m_iPopulation);
@@ -11797,6 +11800,11 @@ void CvCity::read(FDataStreamBase* pStream)
 	pStream->Read((int*)&m_ePreviousOwner);
 	pStream->Read((int*)&m_eOriginalOwner);
 	pStream->Read((int*)&m_eCultureLevel);
+	// openciv4 (CvLoadCheck.h)
+	loadCheckIndex(m_eOwner, MAX_PLAYERS, "the owner of a city");
+	loadCheckType(m_ePreviousOwner, MAX_PLAYERS, "an owner of a city");
+	loadCheckType(m_eOriginalOwner, MAX_PLAYERS, "an owner of a city");
+	loadCheckType(m_eCultureLevel, GC.getNumCultureLevelInfos(), "the culture of a city");
 
 	pStream->Read(NUM_YIELD_TYPES, m_aiSeaPlotYield);
 	pStream->Read(NUM_YIELD_TYPES, m_aiRiverPlotYield);
@@ -11875,15 +11883,18 @@ void CvCity::read(FDataStreamBase* pStream)
 	pStream->Read(NUM_COMMERCE_TYPES, m_abCommerceRankValid);
 
 	pStream->Read(&iNumElts);
+	loadCheckCount(pStream, iNumElts, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 	m_aEventsOccured.clear();
 	for (int i = 0; i < iNumElts; ++i)
 	{
 		EventTypes eEvent;
 		pStream->Read((int*)&eEvent);
+		loadCheckIndex(eEvent, GC.getNumEventInfos(), "an event of a city"); // openciv4
 		m_aEventsOccured.push_back(eEvent);
 	}
 
 	pStream->Read(&iNumElts);
+	loadCheckCount(pStream, iNumElts, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 	m_aBuildingYieldChange.clear();
 	for (int i = 0; i < iNumElts; ++i)
 	{
@@ -11893,6 +11904,7 @@ void CvCity::read(FDataStreamBase* pStream)
 	}
 
 	pStream->Read(&iNumElts);
+	loadCheckCount(pStream, iNumElts, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 	m_aBuildingCommerceChange.clear();
 	for (int i = 0; i < iNumElts; ++i)
 	{
@@ -11902,6 +11914,7 @@ void CvCity::read(FDataStreamBase* pStream)
 	}
 
 	pStream->Read(&iNumElts);
+	loadCheckCount(pStream, iNumElts, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 	m_aBuildingHappyChange.clear();
 	for (int i = 0; i < iNumElts; ++i)
 	{
@@ -11913,6 +11926,7 @@ void CvCity::read(FDataStreamBase* pStream)
 	}
 
 	pStream->Read(&iNumElts);
+	loadCheckCount(pStream, iNumElts, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 	m_aBuildingHealthChange.clear();
 	for (int i = 0; i < iNumElts; ++i)
 	{

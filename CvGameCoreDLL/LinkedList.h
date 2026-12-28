@@ -6,7 +6,10 @@
 
 #ifndef		LINKEDLIST_H
 #define		LINKEDLIST_H
+
 #pragma		once
+
+#include "CvLoadCheck.h" // openciv4
 
 template <class tVARTYPE> class CLinkList;
 
@@ -368,6 +371,7 @@ inline void CLinkList< T >::Read( FDataStreamBase* pStream )
 {
 	int iLength;
 	pStream->Read( &iLength );
+	loadCheckCount( pStream, iLength, sizeof ( T ), "the length of a list" ); // openciv4 (CvLoadCheck.h)
 	clear();
 
 	if ( iLength )

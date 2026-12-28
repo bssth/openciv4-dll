@@ -812,6 +812,7 @@ void CvSelectionGroupAI::read(FDataStreamBase* pStream)
 
 	pStream->Read(&m_iMissionAIX);
 	pStream->Read(&m_iMissionAIY);
+	loadCheckPlot(m_iMissionAIX, m_iMissionAIY, "a place a group names"); // openciv4 (CvLoadCheck.h)
 
 	pStream->Read(&m_bForceSeparate);
 

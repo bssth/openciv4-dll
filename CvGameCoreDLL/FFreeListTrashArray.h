@@ -21,6 +21,8 @@
 
 #include	"FFreeListArrayBase.h"
 #include	"FDataStreamBase.h"
+#include	"CvLoadCheck.h"
+#include	<vector>
 
 #define FLTA_ID_SHIFT				(13)
 #define FLTA_MAX_BUCKETS		(1 << FLTA_ID_SHIFT)
@@ -120,6 +122,10 @@ public:
 	}
 
 	void Read( FDataStreamBase* pStream );
+	// openciv4: the list's own numbers out of a save, checked (CvLoadCheck.h)
+	void readSlots( FDataStreamBase* pStream );
+	int readCount( FDataStreamBase* pStream );
+	void checkFreeList() const;
 	void Write( FDataStreamBase* pStream );
 
 protected:
@@ -379,10 +385,12 @@ void FFreeListTrashArray<T>::load(T* pData)
 
 	iIndex = (pData->getID() & FLTA_INDEX_MASK);
 
-	assert(iIndex < FLTA_MAX_BUCKETS);
-	assert(iIndex <= m_iLastIndex);
-	assert(m_pArray[iIndex].pData == NULL);
-	assert(m_pArray[iIndex].iNextFreeIndex == FFreeList::INVALID_INDEX);
+	// openciv4: the id is the save's
+	if ((m_pArray == NULL) || (iIndex > m_iLastIndex) || (m_pArray[iIndex].pData != NULL))
+	{
+		delete pData;
+		loadCheck(false, "the id of a thing in a list");
+	}
 
 	m_pArray[iIndex].pData = pData;
 }
@@ -427,34 +435,73 @@ void FFreeListTrashArray<T>::growArray()
 template < class T >
 inline void FFreeListTrashArray< T >::Read( FDataStreamBase* pStream )
 {
-	int iTemp;
-	pStream->Read( &iTemp );
-	init( iTemp );
-	pStream->Read( &iTemp );
-	setLastIndex( iTemp );
-	pStream->Read( &iTemp );
-	setFreeListHead( iTemp );
-	pStream->Read( &iTemp );
-	setFreeListCount( iTemp );
-	pStream->Read( &iTemp );
-	setCurrentID( iTemp );
+	readSlots( pStream );
 
 	int i;
-
-	for ( i = 0; i < getNumSlots(); i++ )
-	{
-		pStream->Read( &iTemp );
-		setNextFreeIndex( i, iTemp );
-	}
-
-	int iCount;
-	pStream->Read( &iCount );
+	int iCount = readCount( pStream );
 
 	for ( i = 0; i < iCount; i++ )
 	{
 		T* pData = new T;
 		pStream->Read( sizeof ( T ), ( byte* )pData );
 		load( pData );
+	}
+
+	checkFreeList();
+}
+
+// openciv4: as the game writes them: a size up to FLTA_MAX_BUCKETS, the last place within it, the free places within that
+template < class T >
+inline void FFreeListTrashArray< T >::readSlots( FDataStreamBase* pStream )
+{
+	int iTemp;
+	pStream->Read( &iTemp );
+	loadCheck( ( iTemp >= 0 ) && ( iTemp <= FLTA_MAX_BUCKETS ), "the size of a list" );
+	loadCheckCount( pStream, iTemp, sizeof( int ), "the size of a list" );
+	init( iTemp );
+	pStream->Read( &iTemp );
+	loadCheck( ( iTemp >= FFreeList::INVALID_INDEX ) && ( iTemp < getNumSlots() ), "the last place of a list" );
+	setLastIndex( iTemp );
+	pStream->Read( &iTemp );
+	loadCheck( ( iTemp >= FFreeList::FREE_LIST_INDEX ) && ( iTemp <= getLastIndex() ), "the first free place of a list" ); // (FREE_LIST_INDEX: a list never used)
+	setFreeListHead( iTemp );
+	pStream->Read( &iTemp );
+	loadCheck( ( iTemp >= 0 ) && ( iTemp <= getLastIndex() + 1 ), "the free places of a list" );
+	setFreeListCount( iTemp );
+	pStream->Read( &iTemp );
+	loadCheck( ( ( iTemp & FLTA_INDEX_MASK ) == 0 ) && ( iTemp >= 0 ), "the next id of a list" );
+	setCurrentID( iTemp );
+
+	for ( int i = 0; i < getNumSlots(); i++ )
+	{
+		pStream->Read( &iTemp );
+		loadCheck( ( iTemp >= FFreeList::FREE_LIST_INDEX ) && ( iTemp <= getLastIndex() ), "a free place of a list" );
+		setNextFreeIndex( i, iTemp );
+	}
+}
+
+// openciv4: how many things follow: no more than the places that are not free
+template < class T >
+inline int FFreeListTrashArray< T >::readCount( FDataStreamBase* pStream )
+{
+	int iCount;
+	pStream->Read( &iCount );
+	loadCheck( ( iCount >= 0 ) && ( iCount <= getLastIndex() + 1 - getFreeListCount() ), "the things in a list" );
+	return iCount;
+}
+
+// openciv4: after the things are in: every free place is one of the list's, is empty, and comes once
+template < class T >
+inline void FFreeListTrashArray< T >::checkFreeList() const
+{
+	std::vector<bool> abSeen( m_iLastIndex + 1, false );
+	int iIndex = m_iFreeListHead;
+
+	for ( int i = 0; i < m_iFreeListCount; i++ )
+	{
+		loadCheck( ( iIndex >= 0 ) && ( iIndex <= m_iLastIndex ) && ( m_pArray[iIndex].pData == NULL ) && !abSeen[iIndex], "the free places of a list" );
+		abSeen[iIndex] = true;
+		iIndex = m_pArray[iIndex].iNextFreeIndex;
 	}
 }
 
@@ -495,28 +542,10 @@ inline void FFreeListTrashArray< T >::Write( FDataStreamBase* pStream )
 template < class T >
 inline void ReadStreamableFFreeListTrashArray( FFreeListTrashArray< T >& flist, FDataStreamBase* pStream )
 {
-	int iTemp;
-	pStream->Read( &iTemp );
-	flist.init( iTemp );
-	pStream->Read( &iTemp );
-	flist.setLastIndex( iTemp );
-	pStream->Read( &iTemp );
-	flist.setFreeListHead( iTemp );
-	pStream->Read( &iTemp );
-	flist.setFreeListCount( iTemp );
-	pStream->Read( &iTemp );
-	flist.setCurrentID( iTemp );
+	flist.readSlots( pStream );
 
 	int i;
-
-	for ( i = 0; i < flist.getNumSlots(); i++ )
-	{
-		pStream->Read( &iTemp );
-		flist.setNextFreeIndex( i, iTemp );
-	}
-
-	int iCount;
-	pStream->Read( &iCount );
+	int iCount = flist.readCount( pStream );
 
 	for ( i = 0; i < iCount; i++ )
 	{
@@ -524,6 +553,8 @@ inline void ReadStreamableFFreeListTrashArray( FFreeListTrashArray< T >& flist, 
 		pData->read( pStream );
 		flist.load( pData );
 	}
+
+	flist.checkFreeList();
 }
 
 template < class T >

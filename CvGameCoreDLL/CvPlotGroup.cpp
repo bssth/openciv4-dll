@@ -293,11 +293,16 @@ void CvPlotGroup::read(FDataStreamBase* pStream)
 	pStream->Read(&m_iID);
 
 	pStream->Read((int*)&m_eOwner);
+	loadCheckIndex(m_eOwner, MAX_PLAYERS, "the owner of a plot group"); // openciv4 (CvLoadCheck.h)
 
 	FAssertMsg((0 < GC.getNumBonusInfos()), "GC.getNumBonusInfos() is not greater than zero but an array is being allocated in CvPlotGroup::read");
 	pStream->Read(GC.getNumBonusInfos(), m_paiNumBonuses);
 
 	m_plots.Read(pStream);
+	for (CLLNode<XYCoords>* pLoadedNode = m_plots.head(); pLoadedNode != NULL; pLoadedNode = m_plots.next(pLoadedNode))
+	{
+		loadCheckPlot(pLoadedNode->m_data.iX, pLoadedNode->m_data.iY, "a plot of a plot group"); // openciv4
+	}
 }
 
 

@@ -7556,6 +7556,12 @@ void CvGame::read(FDataStreamBase* pStream)
 	pStream->Read((int*)&m_eWinner);
 	pStream->Read((int*)&m_eVictory);
 	pStream->Read((int*)&m_eGameState);
+	// openciv4 (CvLoadCheck.h)
+	loadCheckType(m_eHandicap, GC.getNumHandicapInfos(), "the handicap of the game");
+	loadCheckType(m_ePausePlayer, MAX_PLAYERS, "who paused the game");
+	loadCheckType(m_eBestLandUnit, GC.getNumUnitInfos(), "a unit of the game");
+	loadCheckType(m_eWinner, MAX_TEAMS, "the winner of the game");
+	loadCheckType(m_eVictory, GC.getNumVictoryInfos(), "the victory of the game");
 
 	pStream->ReadString(m_szScriptData);
 
@@ -7605,6 +7611,7 @@ void CvGame::read(FDataStreamBase* pStream)
 
 		m_aszDestroyedCities.clear();
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (uint i = 0; i < iSize; i++)
 		{
 			pStream->ReadString(szBuffer);
@@ -7613,6 +7620,7 @@ void CvGame::read(FDataStreamBase* pStream)
 
 		m_aszGreatPeopleBorn.clear();
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (uint i = 0; i < iSize; i++)
 		{
 			pStream->ReadString(szBuffer);
@@ -7631,6 +7639,7 @@ void CvGame::read(FDataStreamBase* pStream)
 		clearReplayMessageMap();
 		unsigned int iSize;
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (unsigned int i = 0; i < iSize; i++)
 		{
 			CvReplayMessage* pMessage = new CvReplayMessage(0);
@@ -7653,6 +7662,7 @@ void CvGame::read(FDataStreamBase* pStream)
 		int iSize;
 		m_aPlotExtraYields.clear();
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (int i = 0; i < iSize; ++i)
 		{
 			PlotExtraYield kPlotYield;
@@ -7665,6 +7675,7 @@ void CvGame::read(FDataStreamBase* pStream)
 		int iSize;
 		m_aPlotExtraCosts.clear();
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (int i = 0; i < iSize; ++i)
 		{
 			PlotExtraCost kPlotCost;
@@ -7677,12 +7688,15 @@ void CvGame::read(FDataStreamBase* pStream)
 		int iSize;
 		m_mapVoteSourceReligions.clear();
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (int i = 0; i < iSize; ++i)
 		{
 			VoteSourceTypes eVoteSource;
 			ReligionTypes eReligion;
 			pStream->Read((int*)&eVoteSource);
 			pStream->Read((int*)&eReligion);
+			loadCheckIndex(eVoteSource, GC.getNumVoteSourceInfos(), "a vote source of the game"); // openciv4
+			loadCheckType(eReligion, GC.getNumReligionInfos(), "a religion of the game");
 			m_mapVoteSourceReligions[eVoteSource] = eReligion;
 		}
 	}
@@ -7691,6 +7705,7 @@ void CvGame::read(FDataStreamBase* pStream)
 		int iSize;
 		m_aeInactiveTriggers.clear();
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (int i = 0; i < iSize; ++i)
 		{
 			int iTrigger;
@@ -7726,6 +7741,7 @@ void CvGame::read(FDataStreamBase* pStream)
 	pStream->Read(GC.getNumBuildingInfos(), m_aiShrineReligion);
 	pStream->Read(&m_iNumCultureVictoryCities);
 	pStream->Read(&m_eCultureVictoryCultureLevel);
+	loadCheckType(m_eCultureVictoryCultureLevel, GC.getNumCultureLevelInfos(), "the culture victory of the game"); // openciv4
 }
 
 

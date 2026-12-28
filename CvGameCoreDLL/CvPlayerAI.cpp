@@ -12477,6 +12477,7 @@ void CvPlayerAI::read(FDataStreamBase* pStream)
 		m_aiAICitySites.clear();
 		uint iSize;
 		pStream->Read(&iSize);
+		loadCheckCount(pStream, iSize, sizeof(int), "the length of a list"); // openciv4 (CvLoadCheck.h)
 		for (uint i = 0; i < iSize; i++)
 		{
 			int iCitySite;
